@@ -1,0 +1,129 @@
+/* ---------- Tokens ---------- */
+:root {
+  --bg: #0B0D12;
+  --card: #151922;
+  --border: #262C38;
+  --gold: #D6A84F;
+  --text: #F5F5F5;
+  --muted: #9CA3AF;
+  --positive: #22C55E;
+  --negative: #EF4444;
+  --speed: 0.35s;
+  color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  display: grid;
+  align-items: center;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  line-height: 1.5;
+}
+
+.stats {
+  width: 100%;
+  min-width: 0;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 4vw, 3rem);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Layout: stacked on mobile ---------- */
+.stats__grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  list-style: none;
+}
+
+/* ---------- Card ---------- */
+.card {
+  flex: 1 1 100%;
+  min-width: 0;
+  padding: 1.5rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: flex-grow var(--speed) ease, transform var(--speed) ease, border-color var(--speed);
+}
+
+/* The inner box is the size reference, so numbers grow with their card */
+.card__inner { container-type: inline-size; }
+
+.card__label {
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.card__value {
+  margin-block: 0.75rem;
+  font-size: clamp(1.25rem, 12cqi, 2.5rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.card__number { display: inline-block; max-width: 100%; }
+.card__value--positive { color: var(--positive); }
+.card__value--negative { color: var(--negative); }
+.card__unit { font-size: 0.8em; }
+
+.card__note { color: var(--muted); font-size: 0.8125rem; }
+
+/* ---------- Main card ---------- */
+.card--main { border-color: var(--gold); }
+.card--main .card__label { color: var(--gold); font-size: 1.25rem; }
+.card--main .card__value { font-size: clamp(1.25rem, 11cqi, 3.5rem); }
+
+/* ---------- Tablet and desktop ---------- */
+@media (min-width: 44em) {
+  .card { flex: 1 1 0; }
+  .card--main { flex-basis: 100%; }
+
+  .card--main .card__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: center;
+    column-gap: 1.5rem;
+  }
+  .card--main .card__label { grid-area: 1 / 1; align-self: end; }
+  .card--main .card__note { grid-area: 2 / 1; align-self: start; }
+  .card--main .card__value {
+    grid-area: 1 / 2 / 3 / 3;
+    text-align: right;
+    font-size: clamp(1.5rem, 7cqi, 4rem);
+  }
+
+  .card:not(.card--main) .card__note { min-height: 3em; }
+}
+
+/* ---------- Active card: mouse, tap or keyboard ---------- */
+.card:focus { outline: none; }
+.card:focus,
+.card:hover { flex-grow: 1.7; border-color: var(--gold); transform: translateY(-4px); }
+.card:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+
+/* The main card gives up its gold border while another card is active */
+.stats__grid:has(.card:not(.card--main):is(:hover, :focus)) .card--main:not(:hover, :focus) {
+  border-color: var(--border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card { transition: none; }
+}
